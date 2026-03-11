@@ -3,12 +3,16 @@ import cv2
 import requests
 import time
 import threading
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 model = YOLO("yolov8n.pt")
 cap = cv2.VideoCapture(0)
 
 # ── Config ──────────────────────────────────────────────
-API_URL   = "http://10.136.180.193:5000/api/buses/update"
+API_URL   = os.getenv("API_URL", "http://localhost:5000/api/buses/update")
 BUS_NO    = "70V"          # Change to your bus number
 LATITUDE  = 13.0674        # CMBT coords
 LONGITUDE = 80.2052

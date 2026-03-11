@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Ensure the IP address matches the current machine's IP running the backend
-const API_BASE_URL = 'http://10.136.180.193:5000/api/buses';
+const API_BASE_URL = `${process.env.EXPO_PUBLIC_API_URL}/api/buses`;
 
 const api = axios.create({
     baseURL: API_BASE_URL,
@@ -30,7 +30,7 @@ export const getBusDetails = async (busNumber) => {
 
 export const updateCrowdStatus = async (busNumber, headCount, crowdLevel) => {
     try {
-        const response = await axios.post(`http://10.136.180.193:5000/api/crowd-update`, {
+        const response = await axios.post(`${process.env.EXPO_PUBLIC_API_URL}/api/crowd-update`, {
             busNo: busNumber,
             headCount,
             crowdLevel

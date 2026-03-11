@@ -16,7 +16,7 @@ import StatsCard from '../components/StatsCard';
 import FloatingMapButton from '../components/FloatingMapButton';
 import { colors, radius, shadows } from '../styles/theme';
 
-const API_BASE_URL = 'http://10.136.180.193:5000';
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5000';
 
 const ROUTE_MAP = {
   '70V': 'CMBT (Koyambedu) → KCBT (Kilambakkam)',
