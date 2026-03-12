@@ -13,10 +13,10 @@ cap = cv2.VideoCapture(0)
 
 # ── Config ──────────────────────────────────────────────
 API_URL   = os.getenv("API_URL", "http://localhost:5000/api/buses/update")
-BUS_NO    = "70V"          # Change to your bus number
-LATITUDE  = 13.0674        # CMBT coords
-LONGITUDE = 80.2052
-POST_INTERVAL = 3          # Send data to server every 3 seconds
+BUS_NO    = os.getenv("BUS_NO", "70V")          # Default bus number
+LATITUDE  = float(os.getenv("LATITUDE", 13.0674))        # Default CMBT coords
+LONGITUDE = float(os.getenv("LONGITUDE", 80.2052))
+POST_INTERVAL = int(os.getenv("POST_INTERVAL", 3))          # Send data to server every 3 seconds
 # ────────────────────────────────────────────────────────
 
 last_post_time = 0

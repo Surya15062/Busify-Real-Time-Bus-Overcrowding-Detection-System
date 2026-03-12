@@ -2,6 +2,7 @@ import axios from 'axios';
 
 // Ensure the IP address matches the current machine's IP running the backend
 const API_BASE_URL = `${process.env.EXPO_PUBLIC_API_URL}/api/buses`;
+console.log("Axios API_BASE_URL evaluates to:", API_BASE_URL);
 
 const api = axios.create({
     baseURL: API_BASE_URL,
