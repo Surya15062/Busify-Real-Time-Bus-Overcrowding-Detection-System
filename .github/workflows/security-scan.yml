@@ -1,35 +1,157 @@
-name: Security Scanning
+name: 🔐 Security Scan
 
 on:
   push:
-    branches: [ main, master, develop ]
+    branches: [main, master, develop]
   pull_request:
-    branches: [ main, master, develop ]
+    branches: [main, master, develop]
+  schedule:
+    - cron: '0 0 * * 1'  # Every Monday at midnight UTC
 
 jobs:
-  secret-scan:
-    name: Secret & Credential Scanning
+  # ─────────────────────────────────────────────────────────────
+  # Job 1: TruffleHog — Verified Secret Detection
+  # ─────────────────────────────────────────────────────────────
+  trufflehog:
+    name: 🐷 TruffleHog Secret Scan
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          # fetch-depth: 0 is required by Gitleaks & TruffleHog to scan full commit history
-          fetch-depth: 0
+          fetch-depth: 0  # Full history required for thorough scan
 
-      - name: Run TruffleHog Secret Scan
-        name: TruffleHog OSS
+      - name: TruffleHog OSS
         uses: trufflesecurity/trufflehog@main
         with:
           path: ./
           base: ${{ github.event.repository.default_branch }}
           head: HEAD
-          extra_args: --debug --only-verified
+          extra_args: --only-verified
 
-      - name: Run Gitleaks Scan
+  # ─────────────────────────────────────────────────────────────
+  # Job 2: Gitleaks — Pattern-Based Secret Detection
+  # ─────────────────────────────────────────────────────────────
+  gitleaks:
+    name: 🕵️ Gitleaks Secret Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        # Don't fail the build on Gitleaks if there's a configuration issue, 
-        # but fail if secrets are found.
-        continue-on-error: false
+
+  # ─────────────────────────────────────────────────────────────
+  # Job 3: Node.js Dependency Audit
+  # ─────────────────────────────────────────────────────────────
+  npm-audit:
+    name: 📦 Node.js Dependency Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Audit backend dependencies
+        if: hashFiles('backend/package.json') != ''
+        working-directory: backend
+        run: |
+          npm ci --ignore-scripts
+          npm audit --audit-level=high
+
+      - name: Audit frontend dependencies
+        if: hashFiles('frontend/package.json') != ''
+        working-directory: frontend
+        run: |
+          npm ci --ignore-scripts
+          npm audit --audit-level=high
+
+  # ─────────────────────────────────────────────────────────────
+  # Job 4: Python Security (Bandit SAST + Safety)
+  # ─────────────────────────────────────────────────────────────
+  python-security:
+    name: 🐍 Python Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install security tools
+        run: pip install bandit safety
+
+      - name: Bandit SAST scan
+        run: |
+          if [ -d "detection" ]; then
+            bandit -r detection/ -f json -o bandit-report.json -ll || true
+            echo "📋 Bandit scan complete"
+          else
+            echo "ℹ️ No detection/ directory found, skipping Bandit"
+          fi
+
+      - name: Safety dependency vulnerability check
+        run: |
+          if [ -f "detection/requirements.txt" ]; then
+            safety check -r detection/requirements.txt
+          else
+            echo "ℹ️ No requirements.txt found, skipping Safety check"
+          fi
+
+      - name: Upload Bandit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bandit-security-report
+          path: bandit-report.json
+
+  # ─────────────────────────────────────────────────────────────
+  # Job 5: Repository Hygiene Checks
+  # ─────────────────────────────────────────────────────────────
+  hygiene:
+    name: 🚫 Repository Hygiene Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check for committed .env files
+        run: |
+          ENV_FILES=$(find . -name ".env" -not -path "./.git/*" -not -name ".env.example" -not -name ".env.template")
+          if [ -n "$ENV_FILES" ]; then
+            echo "❌ .env file(s) found committed in repository:"
+            echo "$ENV_FILES"
+            exit 1
+          fi
+          echo "✅ No .env files committed"
+
+      - name: Check for committed node_modules
+        run: |
+          if find . -type d -name "node_modules" -not -path "./.git/*" | grep -q .; then
+            echo "❌ node_modules directory found in repository!"
+            find . -type d -name "node_modules" -not -path "./.git/*"
+            exit 1
+          fi
+          echo "✅ No node_modules committed"
+
+      - name: Check for large files (>5MB)
+        run: |
+          LARGE=$(find . -type f -size +5M -not -path "./.git/*")
+          if [ -n "$LARGE" ]; then
+            echo "⚠️ Large files detected (consider Git LFS):"
+            echo "$LARGE"
+          else
+            echo "✅ No oversized files found"
+          fi
