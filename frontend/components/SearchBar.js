@@ -1,9 +1,12 @@
+import { useTheme } from '../context/ThemeContext';
 import React, { useRef, useState } from 'react';
 import { View, TextInput, StyleSheet, TouchableOpacity, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadows } from '../styles/theme';
+import { radius, shadows } from '../styles/theme';
 
 export default function SearchBar({ value, onChangeText, placeholder = 'Search bus number...' }) {
+  const { currentTheme: colors } = useTheme();
+  const styles = getStyles(colors);
     const [focused, setFocused] = useState(false);
     const scale = useRef(new Animated.Value(1)).current;
     const shadow = useRef(new Animated.Value(0)).current;
@@ -58,7 +61,7 @@ export default function SearchBar({ value, onChangeText, placeholder = 'Search b
     );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (colors) => StyleSheet.create({
     container: {
         flexDirection: 'row',
         alignItems: 'center',

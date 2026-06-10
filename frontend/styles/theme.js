@@ -86,11 +86,11 @@ export const typography = {
     label: { fontSize: 11, fontWeight: '600', color: colors.textMuted, letterSpacing: 0.5 },
 };
 
-export const getCrowdConfig = (level) => {
+export const getCrowdConfig = (level, currentColors = colors) => {
     const l = level?.toLowerCase();
-    if (l === 'low') return { color: colors.low, bg: colors.lowBg, bar: '30%', label: 'Low', icon: 'checkmark-circle' };
-    if (l === 'moderate') return { color: colors.moderate, bg: colors.moderateBg, bar: '65%', label: 'Moderate', icon: 'warning' };
-    if (l === 'high') return { color: colors.error, bg: colors.highBg, bar: '90%', label: 'High', icon: 'alert-circle' };
-    if (l === 'overcrowded') return { color: colors.overcrowded, bg: colors.overcrowdedBg, bar: '100%', label: 'Overcrowded', icon: 'close-circle' };
-    return { color: colors.success, bg: colors.lowBg, bar: '20%', label: 'Low', icon: 'checkmark-circle' };
+    if (l === 'low') return { color: currentColors.low, bg: currentColors.lowBg, bar: '30%', label: 'Low', icon: 'checkmark-circle' };
+    if (l === 'moderate') return { color: currentColors.moderate, bg: currentColors.moderateBg, bar: '65%', label: 'Moderate', icon: 'warning' };
+    if (l === 'high') return { color: currentColors.error, bg: currentColors.highBg, bar: '90%', label: 'High', icon: 'alert-circle' };
+    if (l === 'overcrowded') return { color: currentColors.overcrowded, bg: currentColors.overcrowdedBg, bar: '100%', label: 'Overcrowded', icon: 'close-circle' };
+    return { color: currentColors.success, bg: currentColors.lowBg, bar: '20%', label: 'Low', icon: 'checkmark-circle' };
 };

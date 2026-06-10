@@ -1,6 +1,159 @@
-# =========================
-# Operating System Files
-# =========================
+# ==========================================
+# 🚌 Busify - Enterprise Git Ignore Setup
+# ==========================================
+
+# ==========================================
+# 🔒 Environments, Keys & Sensitive Secrets
+# ==========================================
+# Exclude all raw environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*
+!.env.example
+
+# Exclude sensitive Firebase Configuration files
+**/google-services.json
+**/GoogleService-Info.plist
+
+# Exclude certificates, keys and credentials
+*.pem
+*.key
+*.cert
+*.crt
+*.p12
+*.p8
+*.jks
+*.keystore
+*.der
+*.pkcs12
+*.pfx
+credentials.json
+client_secret.json
+secrets.json
+sec.json
+passwd
+password
+
+# ==========================================
+# 📦 Node.js & React Native
+# ==========================================
+node_modules/
+jspm_packages/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+.npm/
+.eslintcache
+package-lock.json.log
+
+# Build, Bundles, and Cache
+dist/
+build/
+out/
+target/
+.expo/
+.expo-shared/
+.expo/web/
+web-build/
+expo-env.d.ts
+coverage/
+.nyc_output/
+
+# ==========================================
+# 🐍 Python (For YOLO & detection scripts)
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.venv/
+venv/
+ENV/
+
+# ==========================================
+# 🤖 Android & Java
+# ==========================================
+# Android build artifacts
+*.apk
+*.ap_
+*.aab
+.gradle/
+local.properties
+**/android/app/build/
+**/android/.gradle/
+**/android/local.properties
+.navigation/
+
+# Java & Spring Boot build outputs
+*.class
+*.war
+*.sar
+*.ear
+*.jar
+*.class
+target/
+bin/
+.project
+.classpath
+.factorypath
+
+# ==========================================
+# 🍏 iOS Native
+# ==========================================
+**/ios/Pods/
+**/ios/build/
+**/ios/*.xcworkspace/xcuserdata/
+**/ios/*.xcodeproj/xcuserdata/
+**/ios/DerivedData/
+*.moved-aside
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+
+# ==========================================
+# 💻 IDEs and Text Editors
+# ==========================================
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+*.swo
+*.swn
+.settings/
+.metadata/
+
+# ==========================================
+# 🖥️ Operating System Files
+# ==========================================
 .DS_Store
 .AppleDouble
 .LSOverride
@@ -19,93 +172,22 @@ ehthumbs_vista.db
 *.stackdump
 [Dd]esktop.ini
 
-# =========================
-# IDEs and Editors
-# =========================
-.idea/
-.vscode/
-*.swp
-*.swo
-*.swn
-.project
-.classpath
-.settings/
+# ==========================================
+# 📝 Logs and Cache
+# ==========================================
+*.log
+logs/
+*.sqlite
+*.db
+.cache/
+.sass-cache/
+.parcel-cache/
 
-# =========================
-# Environments & Secrets
-# =========================
-.env
-.env.*
-!.env.example
-*.pem
-*.key
-*.cert
-*.crt
-*.p12
-*.p8
-*.jks
-credentials.json
-client_secret.json
+# ==========================================
+# 🛠️ Local Diagnostics & Temp Files
+# ==========================================
+ipconfig.txt
+net.txt
+network.txt
+dump_net.js
 
-# =========================
-# Node.js
-# =========================
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-lerna-debug.log*
-.pnpm-debug.log*
-coverage/
-.nyc_output/
-build/
-dist/
-out/
-.npm/
-.eslintcache
-
-# =========================
-# React Native / Expo
-# =========================
-.expo/
-.expo-shared/
-web-build/
-expo-env.d.ts
-# Android Native
-android/app/build/
-android/.gradle/
-android/local.properties
-# iOS Native
-ios/Pods/
-ios/build/
-ios/*.xcworkspace/xcuserdata/
-ios/*.xcodeproj/xcuserdata/
-
-# =========================
-# Python (For YOLO script)
-# =========================
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-env/
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-share/python-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-.venv/
-venv/
-ENV/

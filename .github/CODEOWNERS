@@ -1,0 +1,20 @@
+# CODEOWNERS file for Busify repository
+# This controls which users or teams are required reviewers for pull requests.
+
+# Default owner for everything in the repository
+*       @Surya15062
+
+# Owners for security configuration and workflows
+/.github/workflows/   @Surya15062
+/.github/dependabot.yml @Surya15062
+/.github/CODEOWNERS     @Surya15062
+/SECURITY.md            @Surya15062
+
+# Owners for Git hooks setup
+/.githooks/             @Surya15062
+/install-hooks.sh       @Surya15062
+/install-hooks.bat      @Surya15062
+
+# Environment and configuration files
+/backend/.env.example   @Surya15062
+/frontend/.env.example  @Surya15062

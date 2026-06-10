@@ -1,13 +1,17 @@
+import { useTheme } from '../context/ThemeContext';
 import React, { useState } from 'react';
 import {
-    View, Text, StyleSheet, TextInput,
-    TouchableOpacity, SafeAreaView, KeyboardAvoidingView, Platform
+    View, Text, TextInput, StyleSheet,
+    TouchableOpacity, KeyboardAvoidingView, Platform
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadows } from '../styles/theme';
+import { radius, shadows } from '../styles/theme';
 
 export default function LoginScreen({ navigation }) {
+  const { currentTheme: colors } = useTheme();
+  const styles = getStyles(colors);
     const [name, setName] = useState('');
     const [age, setAge] = useState('');
 
@@ -74,7 +78,7 @@ export default function LoginScreen({ navigation }) {
     );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (colors) => StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
     content: { padding: 24 },
 

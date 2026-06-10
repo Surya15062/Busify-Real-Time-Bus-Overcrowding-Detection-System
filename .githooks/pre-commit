@@ -1,0 +1,68 @@
+#!/bin/bash
+
+# Ensure terminal output is readable and in color if supported
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[0;33m'
+NC='\033[0m' # No Color
+
+echo -e "${YELLOW}🔍 Running pre-commit security scans...${NC}"
+
+# 1. Attempt to run Gitleaks if installed
+if command -v gitleaks &> /dev/null; then
+    echo -e "🛡️  Gitleaks detected. Running gitleaks protect..."
+    gitleaks protect --staged --verbose
+    GITLEAKS_EXIT=$?
+    
+    if [ $GITLEAKS_EXIT -ne 0 ]; then
+        echo -e "${RED}❌ Commit blocked: Gitleaks detected hardcoded secrets in staged files!${NC}"
+        echo -e "${RED}Please remove the sensitive information or environment variables before committing.${NC}"
+        exit $GITLEAKS_EXIT
+    fi
+    echo -e "${GREEN}✓ Gitleaks scan passed.${NC}"
+    exit 0
+fi
+
+# 2. Fallback to Python-based custom scanner if Gitleaks is not available
+PYTHON_CMD=""
+
+# Prioritize local virtual environments if they exist
+if [ -f ".venv/Scripts/python" ]; then
+    PYTHON_CMD=".venv/Scripts/python"
+elif [ -f ".venv/bin/python" ]; then
+    PYTHON_CMD=".venv/bin/python"
+elif [ -f "venv/Scripts/python" ]; then
+    PYTHON_CMD="venv/Scripts/python"
+elif [ -f "venv/bin/python" ]; then
+    PYTHON_CMD="venv/bin/python"
+elif command -v python &> /dev/null; then
+    # Test if 'python' works and isn't the Windows Store stub
+    if python -c "import sys" &> /dev/null; then
+        PYTHON_CMD="python"
+    fi
+fi
+
+# If we still haven't found a python command, try python3
+if [ -z "$PYTHON_CMD" ] && command -v python3 &> /dev/null; then
+    PYTHON_CMD="python3"
+fi
+
+if [ -n "$PYTHON_CMD" ]; then
+    echo -e "🐍 Gitleaks not found. Running custom Python secret scanner fallback using '$PYTHON_CMD'..."
+    
+    # Run the scanner python script
+    $PYTHON_CMD .githooks/secret_scanner.py
+    SCANNER_EXIT=$?
+    
+    if [ $SCANNER_EXIT -ne 0 ]; then
+        echo -e "${RED}❌ Commit blocked: Staged files contain sensitive information or hardcoded secrets!${NC}"
+        echo -e "${RED}Please review the scanner report above and remove all secrets before committing.${NC}"
+        exit $SCANNER_EXIT
+    fi
+    echo -e "${GREEN}✓ Custom Python scanner scan passed.${NC}"
+    exit 0
+else
+    echo -e "${YELLOW}⚠️  Warning: Neither 'gitleaks' nor 'python' was found in your PATH.${NC}"
+    echo -e "${YELLOW}Pre-commit security scanning was skipped. It is highly recommended to install Gitleaks or Python.${NC}"
+    exit 0
+fi

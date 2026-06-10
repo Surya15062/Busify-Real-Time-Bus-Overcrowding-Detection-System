@@ -1,3 +1,4 @@
+import { useTheme } from '../context/ThemeContext';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   View, Text, StyleSheet, Modal, FlatList,
@@ -10,28 +11,25 @@ import { Ionicons } from '@expo/vector-icons';
 import { io } from 'socket.io-client';
 
 import { getAllBuses } from '../services/api';
+import SkeletonCard from '../components/SkeletonCard';
 import AnimatedBusCard from '../components/AnimatedBusCard';
 import SearchBar from '../components/SearchBar';
 import StatsCard from '../components/StatsCard';
 import FloatingMapButton from '../components/FloatingMapButton';
-import { colors, radius, shadows } from '../styles/theme';
+import { radius, shadows } from '../styles/theme';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5000';
 
 const ROUTE_MAP = {
-  '70V': 'CMBT (Koyambedu) → KCBT (Kilambakkam)',
-  '21G': 'Tambaram → Broadway',
-  '21D': 'Tambaram → Parrys Corner',
-  '570': 'CMBT → Siruseri IT Park',
-  '17D': 'Guindy → Broadway',
-  '23C': 'Velachery → Central',
-  '47': 'Tambaram → T.Nagar',
-  '51': 'Adyar → Broadway',
-  '11': 'Thiruvanmiyur → Broadway',
-  '29B': 'Sholinganallur → Central',
+  '70V': 'CMBT (Koyambedu) -> KCBT (Kilambakkam)',
+  '570': 'CMBT (Koyambedu) -> Siruseri IT Park',
+  '104C': 'KCBT (Kilambakkam) -> CMBT (Koyambedu)',
+  '21G': 'Tambaram -> Broadway',
 };
 
 export default function HomeScreen({ navigation }) {
+  const { currentTheme: colors } = useTheme();
+  const styles = getStyles(colors);
   const [buses, setBuses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -155,7 +153,16 @@ export default function HomeScreen({ navigation }) {
   );
 
   const renderEmpty = () => {
-    if (loading || errorMsg) return null;
+    if (loading) {
+      return (
+        <View style={{ marginTop: 20 }}>
+          <SkeletonCard />
+          <SkeletonCard />
+          <SkeletonCard />
+        </View>
+      );
+    }
+    if (errorMsg) return null;
     return (
       <View style={styles.centered}>
         <Ionicons name="bus-outline" size={52} color={colors.border} />
@@ -169,13 +176,7 @@ export default function HomeScreen({ navigation }) {
   return (
     <SafeAreaView style={styles.container}>
 
-      {loading ? (
-        <View style={{ flex: 1, ...styles.centered }}>
-          <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.loadingText}>Fetching live buses...</Text>
-        </View>
-      ) : (
-        <FlatList
+      <FlatList
           data={filtered}
           keyExtractor={(item) => item._id || item.busNo}
           showsVerticalScrollIndicator={false}
@@ -196,7 +197,6 @@ export default function HomeScreen({ navigation }) {
             />
           )}
         />
-      )}
 
       {/* ══ Floating Map Button ══════════════════════════════ */}
       <FloatingMapButton onPress={() => navigation.navigate('Map')} />
@@ -260,7 +260,7 @@ export default function HomeScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (colors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   header: {
     paddingTop: 20,
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center'
   },
-  greeting: { fontSize: 24, fontWeight: '700', color: '#FFFFFF' },
+  greeting: { fontSize: 24, fontWeight: '700', color: colors.textPrimary },
   locationBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -313,8 +313,8 @@ const styles = StyleSheet.create({
   retryTxt: { color: colors.textInverted, fontWeight: 'bold' },
 
   footer: { alignItems: 'center', paddingVertical: 24 },
-  footerMain: { color: '#FFFFFF', fontWeight: '600', fontSize: 13 },
-  footerSub: { color: 'rgba(255, 255, 255, 0.7)', fontSize: 11, marginTop: 3 },
+  footerMain: { color: colors.textPrimary, fontWeight: '600', fontSize: 13 },
+  footerSub: { color: colors.textSecondary, fontSize: 11, marginTop: 3 },
 
   bottomNav: { position: 'absolute', bottom: 0, left: 0, right: 0, flexDirection: 'row', backgroundColor: colors.background, paddingVertical: 10, paddingBottom: 22, borderTopWidth: 1, borderTopColor: colors.border, ...shadows.header },
   navItem: { flex: 1, alignItems: 'center', gap: 3 },

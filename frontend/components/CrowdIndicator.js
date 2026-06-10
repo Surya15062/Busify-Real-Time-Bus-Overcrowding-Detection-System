@@ -1,10 +1,13 @@
+import { useTheme } from '../context/ThemeContext';
 import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, getCrowdConfig } from '../styles/theme';
+import { radius, getCrowdConfig } from '../styles/theme';
 
 export default function CrowdIndicator({ level, passengers, maxCapacity = 60 }) {
-    const crowd = getCrowdConfig(level);
+  const { currentTheme: colors } = useTheme();
+  const styles = getStyles(colors);
+    const crowd = getCrowdConfig(level, colors);
     const barAnim = useRef(new Animated.Value(0)).current;
     const scaleAnim = useRef(new Animated.Value(0.8)).current;
     const opacityAnim = useRef(new Animated.Value(0)).current;
@@ -66,7 +69,7 @@ export default function CrowdIndicator({ level, passengers, maxCapacity = 60 }) 
     );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (colors) => StyleSheet.create({
     container: {
         backgroundColor: colors.card,
         borderRadius: radius.lg,

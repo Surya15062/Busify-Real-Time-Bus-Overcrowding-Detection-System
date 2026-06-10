@@ -1,14 +1,17 @@
+import { useTheme } from '../context/ThemeContext';
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, StyleSheet, Text, TouchableOpacity, Dimensions, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MapView, { Marker, Callout, PROVIDER_GOOGLE } from 'react-native-maps';
 import { Ionicons as Icon } from '@expo/vector-icons';
 import { getAllBuses } from '../services/api';
-import { colors, radius, shadows, getCrowdConfig } from '../styles/theme';
+import { radius, shadows, getCrowdConfig } from '../styles/theme';
 
 const { width } = Dimensions.get('window');
 
 const MapScreen = ({ route, navigation }) => {
+  const { isDarkMode, currentTheme: colors } = useTheme();
+  const styles = getStyles(colors);
   const initialBus = route.params?.bus || null;
   const [buses, setBuses] = useState(initialBus ? [initialBus] : []);
   const [selectedBus, setSelectedBus] = useState(initialBus);
@@ -27,7 +30,6 @@ const MapScreen = ({ route, navigation }) => {
       const activeBuses = data.filter(b => b.status !== 'offline');
       setBuses(activeBuses);
 
-      // Update selected bus data if it exists
       if (selectedBus) {
         const liveSelected = activeBuses.find(b => b.busNo === selectedBus.busNo);
         if (liveSelected) setSelectedBus(liveSelected);
@@ -74,8 +76,6 @@ const MapScreen = ({ route, navigation }) => {
     { featureType: 'water', elementType: 'labels.text.stroke', stylers: [{ color: '#17263c' }] },
   ];
 
-
-
   return (
     <SafeAreaView style={styles.container}>
 
@@ -86,44 +86,44 @@ const MapScreen = ({ route, navigation }) => {
       )}
 
       <View style={styles.mapWrap}>
-        {loading && buses.length === 0 ? (
-          <View style={[styles.map, { justifyContent: 'center', alignItems: 'center' }]}>
-            <ActivityIndicator size="large" color={colors.primary} />
-            <Text style={{ color: colors.textSecondary, marginTop: 10 }}>Loading map details...</Text>
-          </View>
-        ) : (
-          <MapView
-            provider={PROVIDER_GOOGLE}
-            style={styles.map}
-            region={region}
-            onRegionChangeComplete={setRegion}
-            customMapStyle={darkMapStyle}
-          >
-            {buses.map(bus => {
-              if (!bus.latitude || !bus.longitude) return null;
-              return (
-                <Marker
-                  key={bus._id || bus.busNo}
-                  coordinate={{ latitude: bus.latitude, longitude: bus.longitude }}
-                  title={`Bus ${bus.busNo}`}
-                  description={`${bus.crowdLevel} Crowd - ${bus.headCount} People`}
-                  onPress={() => handleMarkerPress(bus)}
-                >
-                  <View style={[styles.markerContainer, { borderColor: getCrowdConfig(bus.crowdLevel).color }]}>
-                    <Icon name="bus" size={20} color={getCrowdConfig(bus.crowdLevel).color} />
-                  </View>
+        <MapView
+          provider={PROVIDER_GOOGLE}
+          style={styles.map}
+          region={region}
+          onRegionChangeComplete={setRegion}
+          customMapStyle={isDarkMode ? darkMapStyle : []}
+        >
+          {buses.map(bus => {
+            if (!bus.latitude || !bus.longitude) return null;
+            return (
+              <Marker
+                key={bus._id || bus.busNo}
+                coordinate={{ latitude: bus.latitude, longitude: bus.longitude }}
+                title={`Bus ${bus.busNo}`}
+                description={`${bus.crowdLevel} Crowd - ${bus.headCount} People`}
+                onPress={() => handleMarkerPress(bus)}
+              >
+                <View style={[styles.markerContainer, { borderColor: getCrowdConfig(bus.crowdLevel, colors).color }]}>
+                  <Icon name="bus" size={20} color={getCrowdConfig(bus.crowdLevel, colors).color} />
+                </View>
 
-                  <Callout tooltip>
-                    <View style={styles.calloutContainer}>
-                      <Text style={styles.calloutTitle}>Bus {bus.busNo}</Text>
-                      <Text style={styles.calloutSub}>Crowd: {bus.crowdLevel}</Text>
-                      <Text style={styles.calloutSub}>Passengers: {bus.headCount}</Text>
-                    </View>
-                  </Callout>
-                </Marker>
-              );
-            })}
-          </MapView>
+                <Callout tooltip>
+                  <View style={styles.calloutContainer}>
+                    <Text style={styles.calloutTitle}>Bus {bus.busNo}</Text>
+                    <Text style={styles.calloutSub}>Crowd: {bus.crowdLevel}</Text>
+                    <Text style={styles.calloutSub}>Passengers: {bus.headCount}</Text>
+                  </View>
+                </Callout>
+              </Marker>
+            );
+          })}
+        </MapView>
+        
+        {loading && buses.length === 0 && (
+          <View style={styles.loadingOverlay}>
+            <ActivityIndicator size="small" color={colors.primary} />
+            <Text style={[styles.loadingText, { color: colors.textPrimary }]}>Connecting to live map...</Text>
+          </View>
         )}
 
         {selectedBus && (
@@ -138,8 +138,8 @@ const MapScreen = ({ route, navigation }) => {
                 <Text style={styles.infoValue}>{selectedBus.busNo}</Text>
                 <Text style={[styles.infoLabel, { marginTop: 4 }]}>Tap for details</Text>
               </View>
-              <View style={[styles.statusBadge, { backgroundColor: getCrowdConfig(selectedBus.crowdLevel).bg }]}>
-                <Text style={[styles.statusText, { color: getCrowdConfig(selectedBus.crowdLevel).color }]}>
+              <View style={[styles.statusBadge, { backgroundColor: getCrowdConfig(selectedBus.crowdLevel, colors).bg }]}>
+                <Text style={[styles.statusText, { color: getCrowdConfig(selectedBus.crowdLevel, colors).color }]}>
                   {selectedBus.crowdLevel} Crowd
                 </Text>
               </View>
@@ -148,7 +148,6 @@ const MapScreen = ({ route, navigation }) => {
         )}
       </View>
 
-      {/* Bottom Navigation Bar */}
       <View style={styles.bottomNav}>
         {[
           { icon: 'home-outline', label: 'Home', screen: 'Home', active: false },
@@ -166,7 +165,7 @@ const MapScreen = ({ route, navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const getStyles = (colors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   backButton: {
     position: 'absolute',
@@ -183,9 +182,29 @@ const styles = StyleSheet.create({
   mapWrap: {
     flex: 1,
     position: 'relative',
-    marginBottom: 60, // Clear the bottom navigation space
+    marginBottom: 60,
   },
   map: { flex: 1 },
+  loadingOverlay: {
+    position: 'absolute',
+    top: 60,
+    alignSelf: 'center',
+    backgroundColor: colors.card,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
+  },
+  loadingText: {
+    marginLeft: 8,
+    fontWeight: '600',
+    fontSize: 13,
+  },
   markerContainer: { backgroundColor: colors.card, padding: 5, borderRadius: 20, borderWidth: 2, elevation: 5, shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 5 },
   infoCard: { position: 'absolute', bottom: 20, alignSelf: 'center', width: width * 0.9, backgroundColor: colors.card, borderRadius: 20, padding: 20, borderWidth: 1, borderColor: colors.border, elevation: 10, shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 15 },
   infoRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

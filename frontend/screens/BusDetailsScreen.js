@@ -1,3 +1,4 @@
+import { useTheme } from '../context/ThemeContext';
 import React, { useEffect, useRef } from 'react';
 import {
   View, Text, StyleSheet, ScrollView,
@@ -6,22 +7,18 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import CrowdIndicator from '../components/CrowdIndicator';
-import { colors, shadows, getCrowdConfig } from '../styles/theme';
+import { shadows, getCrowdConfig } from '../styles/theme';
 
 const ROUTE_MAP = {
-  '70V': 'CMBT (Koyambedu) → KCBT (Kilambakkam)',
-  '21G': 'Tambaram → Broadway',
-  '21D': 'Tambaram → Parrys Corner',
-  '570': 'CMBT → Siruseri IT Park',
-  '17D': 'Guindy → Broadway',
-  '23C': 'Velachery → Central',
-  '47': 'Tambaram → T.Nagar',
-  '51': 'Adyar → Broadway',
-  '11': 'Thiruvanmiyur → Broadway',
-  '29B': 'Sholinganallur → Central',
+  '70V': 'CMBT (Koyambedu) -> KCBT (Kilambakkam)',
+  '570': 'CMBT (Koyambedu) -> Siruseri IT Park',
+  '104C': 'KCBT (Kilambakkam) -> CMBT (Koyambedu)',
+  '21G': 'Tambaram -> Broadway',
 };
 
 export default function BusDetailsScreen({ route, navigation }) {
+  const { currentTheme: colors } = useTheme();
+  const styles = getStyles(colors);
   const { bus } = route.params;
 
   const slideIn = useRef(new Animated.Value(40)).current;
@@ -38,7 +35,7 @@ export default function BusDetailsScreen({ route, navigation }) {
     try { return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch { return '—'; }
   };
 
-  const crowd = getCrowdConfig(bus.crowdLevel);
+  const crowd = getCrowdConfig(bus.crowdLevel, colors);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -46,7 +43,7 @@ export default function BusDetailsScreen({ route, navigation }) {
       <View style={styles.headerContainer}>
         {navigation.canGoBack() && (
           <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-            <Ionicons name="arrow-back" size={22} color="#FFFFFF" />
+            <Ionicons name="arrow-back" size={22} color={colors.textPrimary} />
           </TouchableOpacity>
         )}
         <Text style={styles.headerTitle}>Full Details</Text>
@@ -110,13 +107,13 @@ export default function BusDetailsScreen({ route, navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0F0F0F' },
+const getStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
   headerContainer: {
     paddingTop: 16,
     paddingBottom: 10,
     paddingHorizontal: 20,
-    backgroundColor: '#0F0F0F',
+    backgroundColor: colors.background,
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -124,7 +121,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#1F1F1F',
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
@@ -133,7 +130,7 @@ const styles = StyleSheet.create({
     elevation: 4,
     marginRight: 16,
   },
-  headerTitle: { fontSize: 18, fontWeight: '600', color: '#FFFFFF' },
+  headerTitle: { fontSize: 18, fontWeight: '600', color: colors.textPrimary },
 
   scroll: { paddingHorizontal: 20 },
 
@@ -158,7 +155,7 @@ const styles = StyleSheet.create({
   },
 
   card: {
-    backgroundColor: '#1F1F1F',
+    backgroundColor: colors.card,
     borderRadius: 20,
     padding: 16,
     ...shadows.card
@@ -170,7 +167,7 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   gridCard: {
     width: '48%',
-    backgroundColor: '#1F1F1F',
+    backgroundColor: colors.card,
     borderRadius: 20,
     padding: 16,
     marginBottom: 12,

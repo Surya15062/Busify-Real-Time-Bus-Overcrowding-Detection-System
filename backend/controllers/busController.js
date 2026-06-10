@@ -2,21 +2,9 @@ import Bus from '../models/Bus.js';
 
 export const getBuses = async (req, res) => {
   try {
-    const busesCount = await Bus.countDocuments();
-    if (busesCount === 0) {
-      const defaultBuses = [
-        { busNo: '70V', latitude: 13.0674, longitude: 80.2052, headCount: 12, crowdLevel: 'Low', status: 'active' },
-        { busNo: '27B', latitude: 13.0680, longitude: 80.2060, headCount: 5, crowdLevel: 'Low', status: 'active' },
-        { busNo: '114', latitude: 13.0660, longitude: 80.2040, headCount: 8, crowdLevel: 'Moderate', status: 'active' },
-        { busNo: '70', latitude: 13.0690, longitude: 80.2070, headCount: 20, crowdLevel: 'High', status: 'active' },
-        { busNo: '40A', latitude: 13.0650, longitude: 80.2030, headCount: 3, crowdLevel: 'Low', status: 'active' }
-      ];
-      await Bus.insertMany(defaultBuses.map(b => ({ ...b, updatedAt: new Date() })));
-    }
-
     const buses = await Bus.find();
     const now = new Date();
-    const offlineThresholdMinutes = 2; // Buses inactive for 2 mins go offline
+    const offlineThresholdMinutes = 60; // Extended to 60 minutes for UI testing stability
 
     for (const bus of buses) {
       const diffInMinutes = (now - new Date(bus.updatedAt)) / 1000 / 60;

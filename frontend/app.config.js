@@ -17,9 +17,11 @@ export default {
         },
         ios: {
             supportsTablet: true,
-            config: {
-                googleMapsApiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY
-            }
+            ...(process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY && {
+                config: {
+                    googleMapsApiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY
+                }
+            })
         },
         android: {
             adaptiveIcon: {
@@ -27,11 +29,13 @@ export default {
                 backgroundColor: "#ffffff"
             },
             edgeToEdgeEnabled: true,
-            config: {
-                googleMaps: {
-                    apiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY
+            ...(process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY && {
+                config: {
+                    googleMaps: {
+                        apiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY
+                    }
                 }
-            }
+            })
         },
         web: {
             favicon: "./assets/favicon.png"

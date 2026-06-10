@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Animated, Modal, Alert } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { shadows } from '../styles/theme';
+import { useTheme } from '../context/ThemeContext';
 
 // Animated section item
 function ProfileOption({ icon, title, onPress, iconColor, delay = 0, showArrow = true, currentTheme }) {
@@ -87,22 +88,11 @@ const ThemeToggle = ({ isDark, onToggle }) => {
 };
 
 export default function ProfileScreen({ navigation }) {
-  const [isDarkTheme, setIsDarkTheme] = useState(true);
+  const { isDarkMode: isDarkTheme, toggleTheme: setIsDarkTheme, currentTheme: colors } = useTheme();
   const [themeModalVisible, setThemeModalVisible] = useState(false);
 
   // Dynamic Theme Colors
-  const currentTheme = {
-    background: isDarkTheme ? '#0F0F0F' : '#FFFFFF',
-    card: isDarkTheme ? '#1F1F1F' : '#F5F5F5',
-    accent: '#FACC15',
-    textPrimary: isDarkTheme ? '#FFFFFF' : '#000000',
-    textSecondary: isDarkTheme ? '#A1A1AA' : '#6B7280',
-    border: isDarkTheme ? '#2A2A2A' : '#E5E7EB',
-    surface: isDarkTheme ? '#1A1A1A' : '#FFFFFF',
-    divider: isDarkTheme ? '#2A2A2A' : '#E5E7EB',
-    textInverted: isDarkTheme ? '#000000' : '#FFFFFF',
-    navInactive: isDarkTheme ? '#A1A1AA' : '#6B7280'
-  };
+  const currentTheme = colors;
 
   const avatarScale = useRef(new Animated.Value(0.7)).current;
   const avatarOpacity = useRef(new Animated.Value(0)).current;
@@ -155,7 +145,7 @@ export default function ProfileScreen({ navigation }) {
 
       {navigation.canGoBack() && (
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={22} color="#FFFFFF" />
+          <Ionicons name="arrow-back" size={22} color={currentTheme.textPrimary} />
         </TouchableOpacity>
       )}
 
@@ -172,9 +162,9 @@ export default function ProfileScreen({ navigation }) {
         {/* Profile Avatar Section */}
         <Animated.View style={[styles.profileSection, { opacity: profileFadeOpacity }]}>
           <Animated.View style={[styles.avatarWrap, { opacity: avatarOpacity, transform: [{ scale: avatarScale }] }]}>
-            <Ionicons name="person" size={44} color="#FFFFFF" />
+            <Ionicons name="person" size={44} color={currentTheme.textInverted} />
           </Animated.View>
-          <Text style={styles.username}>Surya</Text>
+          <Text style={[styles.username, { color: currentTheme.textPrimary }]}>Surya</Text>
           <Text style={styles.handle}>@Surya.Busify</Text>
         </Animated.View>
 

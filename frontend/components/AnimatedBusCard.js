@@ -1,10 +1,13 @@
+import { useTheme } from '../context/ThemeContext';
 import React, { useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadows, getCrowdConfig } from '../styles/theme';
+import { radius, shadows, getCrowdConfig } from '../styles/theme';
 
 export default function AnimatedBusCard({ busNumber, routeName, passengers, crowdStatus, onPress, index = 0 }) {
-    const crowd = getCrowdConfig(crowdStatus);
+  const { currentTheme: colors } = useTheme();
+  const styles = getStyles(colors);
+    const crowd = getCrowdConfig(crowdStatus, colors);
     const scale = useRef(new Animated.Value(1)).current;
     const translateY = useRef(new Animated.Value(30)).current;
     const opacity = useRef(new Animated.Value(0)).current;
@@ -91,7 +94,7 @@ export default function AnimatedBusCard({ busNumber, routeName, passengers, crow
     );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (colors) => StyleSheet.create({
     wrapper: {
         backgroundColor: colors.card,
         borderRadius: radius.lg,

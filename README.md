@@ -200,6 +200,35 @@ The Busify mobile application includes:
 
 ---
 
+# 🔒 Security Setup
+
+This project implements enterprise-grade security controls to prevent the accidental exposure of sensitive keys, database credentials, tokens, or private certificates.
+
+### 1️⃣ Local pre-commit Git Hooks
+We use Git hooks to scan staged files for secrets *before* any commit can be created. If a secret is detected, the commit is automatically blocked and a security alert is shown.
+
+To enable the security pre-commit hooks in your local environment, run the installer command corresponding to your operating system:
+
+* **Windows Command Prompt / PowerShell:**
+  ```cmd
+  install-hooks.bat
+  ```
+* **macOS / Linux / Git Bash:**
+  ```bash
+  chmod +x install-hooks.sh && ./install-hooks.sh
+  ```
+
+Once installed, Git will automatically run the scans before every commit using **Gitleaks** (if installed locally) or our built-in Python scanner fallback (`.githooks/secret_scanner.py`).
+
+### 2️⃣ Environment Variable Strategy
+All sensitive credentials (database connection strings, API keys) must be placed in local `.env` files and **never committed to Git**.
+* **Backend:** Copy `backend/.env.example` to `backend/.env` and supply your actual MongoDB and server configurations.
+* **Frontend:** Copy `frontend/.env.example` to `frontend/.env` and configure your API endpoint. Note that Expo bundles environment variables prefixed with `EXPO_PUBLIC_` into the mobile binary, so no backend-only credentials should ever be placed here.
+
+For detailed security guidelines, vulnerability reporting, and instructions on how to purge history if a secret is accidentally committed, please refer to the [.github/SECURITY.md](file:///d:/Surya/Project/Busify/.github/SECURITY.md) file.
+
+---
+
 # 📝 Note
 
 Some development errors were resolved with the assistance of **Antigravity AI**, which also helped enhance and improve the overall code structure of this project.

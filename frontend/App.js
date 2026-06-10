@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
+import { createStackNavigator, CardStyleInterpolators } from '@react-navigation/stack';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -16,17 +17,26 @@ import LoginScreen from './screens/LoginScreen';
 
 const Stack = createStackNavigator();
 
-export default function App() {
+const AppNavigator = () => {
+  const { currentTheme: colors, isDarkMode } = useTheme();
+  
   return (
     <SafeAreaProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <NavigationContainer>
-          <StatusBar style="light" backgroundColor="#0F0F0F" />
+          <StatusBar style={isDarkMode ? "light" : "dark"} />
           <Stack.Navigator
             initialRouteName="Login"
             screenOptions={{
               headerShown: false, // Hides default top header
-              animationEnabled: false, // Instant tab switching feel
+              animationEnabled: true, // Enable smooth transitions
+              gestureEnabled: true, // Allow swipe back gesture
+              gestureDirection: 'horizontal',
+              cardStyleInterpolator: CardStyleInterpolators.forFadeFromBottomAndroid, // Very fast, seamless fade & slide
+              transitionSpec: {
+                open: { animation: 'timing', config: { duration: 200 } }, // Quick snappy transitions
+                close: { animation: 'timing', config: { duration: 200 } },
+              },
             }}
           >
             {/* Main Bottom Tab Screens */}
@@ -43,5 +53,13 @@ export default function App() {
         </NavigationContainer>
       </GestureHandlerRootView>
     </SafeAreaProvider>
+  );
+};
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <AppNavigator />
+    </ThemeProvider>
   );
 }

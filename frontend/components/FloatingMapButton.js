@@ -1,9 +1,12 @@
+import { useTheme } from '../context/ThemeContext';
 import React, { useRef } from 'react';
 import { TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, shadows } from '../styles/theme';
+import { shadows } from '../styles/theme';
 
 export default function FloatingMapButton({ onPress }) {
+  const { currentTheme: colors } = useTheme();
+  const styles = getStyles(colors);
     const scale = useRef(new Animated.Value(1)).current;
 
     const onPressIn = () => Animated.spring(scale, { toValue: 0.9, useNativeDriver: true, tension: 200 }).start();
@@ -24,7 +27,7 @@ export default function FloatingMapButton({ onPress }) {
     );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (colors) => StyleSheet.create({
     wrapper: {
         position: 'absolute',
         bottom: 100,

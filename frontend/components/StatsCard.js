@@ -1,8 +1,12 @@
+import { useTheme } from '../context/ThemeContext';
 import React, { useRef, useEffect } from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
-import { colors, radius, shadows } from '../styles/theme';
+import { radius, shadows } from '../styles/theme';
 
-export default function StatsCard({ value, label, color = colors.primary, delay = 0 }) {
+export default function StatsCard({ value, label, color, delay = 0 }) {
+  const { currentTheme: colors } = useTheme();
+  const styles = getStyles(colors);
+  const cardColor = color || colors.primary;
     const translateY = useRef(new Animated.Value(20)).current;
     const opacity = useRef(new Animated.Value(0)).current;
 
@@ -15,7 +19,7 @@ export default function StatsCard({ value, label, color = colors.primary, delay 
 
     return (
         <Animated.View style={[styles.card, { opacity, transform: [{ translateY }] }]}>
-            <Text style={[styles.value, { color }]}>
+            <Text style={[styles.value, { color: cardColor }]}>
                 {value}
             </Text>
             <Text style={styles.label}>{label}</Text>
@@ -23,7 +27,7 @@ export default function StatsCard({ value, label, color = colors.primary, delay 
     );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (colors) => StyleSheet.create({
     card: {
         flex: 1,
         height: 70, // explicitly set height as requested

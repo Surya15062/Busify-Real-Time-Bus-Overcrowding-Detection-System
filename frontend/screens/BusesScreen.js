@@ -1,3 +1,4 @@
+import { useTheme } from '../context/ThemeContext';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
@@ -12,24 +13,21 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons as Icon } from '@expo/vector-icons';
 import { getAllBuses } from '../services/api';
-import { colors, shadows, getCrowdConfig } from '../styles/theme';
+import { shadows, getCrowdConfig } from '../styles/theme';
 import SearchBar from '../components/SearchBar';
 import AnimatedBusCard from '../components/AnimatedBusCard';
+import SkeletonCard from '../components/SkeletonCard';
 
 const ROUTE_MAP = {
-  '70V': 'CMBT (Koyambedu) → KCBT (Kilambakkam)',
-  '21G': 'Tambaram → Broadway',
-  '21D': 'Tambaram → Parrys Corner',
-  '570': 'CMBT → Siruseri IT Park',
-  '17D': 'Guindy → Broadway',
-  '23C': 'Velachery → Central',
-  '47': 'Tambaram → T.Nagar',
-  '51': 'Adyar → Broadway',
-  '11': 'Thiruvanmiyur → Broadway',
-  '29B': 'Sholinganallur → Central',
+  '70V': 'CMBT (Koyambedu) -> KCBT (Kilambakkam)',
+  '570': 'CMBT (Koyambedu) -> Siruseri IT Park',
+  '104C': 'KCBT (Kilambakkam) -> CMBT (Koyambedu)',
+  '21G': 'Tambaram -> Broadway',
 };
 
 export default function BusesScreen({ navigation }) {
+  const { currentTheme: colors } = useTheme();
+  const styles = getStyles(colors);
   const [buses, setBuses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -65,7 +63,7 @@ export default function BusesScreen({ navigation }) {
     <View style={styles.headerContainer}>
       {navigation.canGoBack() && (
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <Icon name="arrow-back" size={22} color="#FFFFFF" />
+          <Icon name="arrow-back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
       )}
       <Text style={styles.headerTitle}>Available Buses</Text>
@@ -73,8 +71,18 @@ export default function BusesScreen({ navigation }) {
   );
 
   const renderEmpty = () => {
-    if (loading || errorMsg) return null;
-    return <Text style={styles.noBusesText}>No live buses currently available.</Text>;
+    if (loading) {
+      return (
+        <View style={{ marginTop: 20 }}>
+          <SkeletonCard />
+          <SkeletonCard />
+          <SkeletonCard />
+          <SkeletonCard />
+        </View>
+      );
+    }
+    if (errorMsg) return null;
+    return <Text style={styles.noBusesText}>There is no bus available</Text>;
   };
 
   const filtered = buses.filter(b =>
@@ -89,12 +97,7 @@ export default function BusesScreen({ navigation }) {
         <SearchBar value={searchQuery} onChangeText={setSearchQuery} />
       </View>
 
-      {loading ? (
-        <View style={styles.centered}>
-          <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={{ color: colors.textSecondary, marginTop: 10 }}>Fetching live buses...</Text>
-        </View>
-      ) : errorMsg ? (
+      {errorMsg ? (
         <View style={styles.centered}>
           <Icon name="warning-outline" size={32} color={'#EF4444'} />
           <Text style={{ color: '#EF4444', marginVertical: 10 }}>{errorMsg}</Text>
@@ -144,7 +147,7 @@ export default function BusesScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (colors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   headerContainer: {
     paddingTop: 16,
@@ -158,7 +161,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#1F1F1F',
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
@@ -167,7 +170,7 @@ const styles = StyleSheet.create({
     elevation: 4,
     marginRight: 16,
   },
-  headerTitle: { fontSize: 18, fontWeight: '600', color: '#FFFFFF' },
+  headerTitle: { fontSize: 18, fontWeight: '600', color: colors.textPrimary },
   searchSection: {
     marginTop: 20, // Header -> First section spacing
     marginBottom: 12,

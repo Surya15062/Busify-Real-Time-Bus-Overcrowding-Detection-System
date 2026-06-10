@@ -1,21 +1,25 @@
+import { useTheme } from '../context/ThemeContext';
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  Switch,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
-  Alert,
-  SafeAreaView
+    View,
+    Text,
+    StyleSheet,
+    TouchableOpacity,
+    Switch,
+    ScrollView,
+    Alert,
+    TextInput
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Picker } from '@react-native-picker/picker';
-import { colors, radius, shadows } from '../styles/theme';
+import { radius, shadows } from '../styles/theme';
 
 export default function SettingsScreen({ navigation }) {
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  const { isDarkMode, toggleTheme } = useTheme();
+  const setIsDarkMode = toggleTheme;
+  const { currentTheme: colors } = useTheme();
+  const styles = getStyles(colors);
   const [language, setLanguage] = useState('English');
   const [feedback, setFeedback] = useState('');
   const [rating, setRating] = useState(0);
@@ -157,7 +161,7 @@ export default function SettingsScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (colors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   headerContainer: {
     flexDirection: 'row',

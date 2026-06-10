@@ -7,6 +7,7 @@ import os from 'os';
 import { Server } from 'socket.io';
 import busRoutes from './routes/busRoutes.js';
 import { manuallyUpdateCrowd } from './controllers/busController.js';
+import Bus from './models/Bus.js';
 
 dotenv.config();
 const app = express();
@@ -23,8 +24,12 @@ app.post('/api/crowd-update', manuallyUpdateCrowd);
 app.set('io', io);
 
 mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log('✅ MongoDB connected'))
+  .then(() => {
+    console.log('✅ MongoDB connected');
+  })
   .catch((err) => console.error('❌ MongoDB error:', err.message));
+
+
 
 io.on('connection', (socket) => {
   console.log('📱 Mobile Client Connected:', socket.id);
