@@ -191,3 +191,9 @@ net.txt
 network.txt
 dump_net.js
 
+.env
+.env.*
+node_modules/
+dist/
+build/
+*.log
