@@ -17,7 +17,7 @@
     "axios": "^1.9.0",
     "dotenv": "^17.3.1",
     "expo": "~53.0.5",
-    "expo-linear-gradient": "~14.1.5",
+    "expo-linear-gradient": "~56.0.4",
     "expo-status-bar": "~2.2.3",
     "react": "19.0.0",
     "react-native": "0.79.6",
